@@ -4,3 +4,5 @@ report/out
 .DS_Store
 .env
 .ipynb_checkpoints
+__pycache__
+*.zip
