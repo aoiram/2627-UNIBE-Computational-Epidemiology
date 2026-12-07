@@ -44,7 +44,7 @@ with st.sidebar:
     seed_names = st.multiselect("Starting outbreaks (t = 0)", all_names, default=default_seed)
     seed_ids = df_vineyards[df_vineyards["name"].isin(seed_names)]["id"].tolist()
 
-    n_steps = st.slider("Time steps", 10, 80, 40, 5)
+    n_steps = st.slider("Time steps", 10, 500, 40, 5)
     random_seed = st.number_input("Random seed", 0, 9999, 42, 1)
 
     st.subheader("Cluster")
