@@ -1,0 +1,16 @@
+# Generated outputs: recreate with run_batch.py + analyse.py (see README.md)
+*.csv
+*.png
+*.txt
+sensitivity_noise0/
+
+# Local copies of src/ files (only needed when running outside the repo)
+model.py
+data.py
+
+# German summary (shared separately, not part of the repo)
+ZUSAMMENFASSUNG.md
+
+# Python
+__pycache__/
+*.pyc
