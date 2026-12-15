@@ -28,7 +28,10 @@ N_STEPS = 40
 d = pd.read_csv(src)
 df = load_swiss_vineyards()
 params, _ = calibrate_params_from_data(df)
+if "max_km" in d:  # use the same edge threshold as the simulation
+    params["max_connection_km"] = float(d.max_km.iloc[0])
 edges = build_vineyard_graph(df, params["max_connection_km"])
+print(f"Graph: max_connection_km = {params['max_connection_km']:g}, {len(edges)} edges")
 short = {r.id: r.name.split(" (")[0] for r in df.itertuples()}
 d["region"] = d.region_id.map(short)
 STARTS = list(dict.fromkeys(d.start_name))
@@ -184,7 +187,8 @@ fig, axes = plt.subplots(1, 3, figsize=(12, 3.8))
 for ax, c, lab in zip(axes, ["w_degree", "betweenness", "component_size"], ["Weighted degree", "Betweenness", "Size of network component"]):
     ax.scatter(net[c], net.mean_p, s=40, color=COLS[0], edgecolor="#ffffff", lw=1.5, zorder=3)
     for r in net.itertuples():
-        if r.mean_p < 0.4 or r.mean_p == net.mean_p.max():
+        top_c = getattr(r, c) == net[c].max() and c == "betweenness"   # mark the main bridge node
+        if r.mean_p < 0.4 or r.mean_p == net.mean_p.max() or top_c:
             dy = -10 if r.region.startswith("Bündner") else 3
             ax.annotate(r.region, (getattr(r, c), r.mean_p), fontsize=7, color=INK2, xytext=(5, dy), textcoords="offset points")
     rr = corr.set_index("measure").loc[c]
