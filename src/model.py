@@ -69,33 +69,102 @@ def build_vineyard_graph(df, max_km):
     return pd.DataFrame(edges)
 
 
-def node_color(S, I, R, threshold):
-    # Red = infected, Blue = uprooted/recovered, Green = healthy
-    if I >= 0.01:
-        sev = min(1.0, I / max(threshold * 2.0, 0.15))
-        return [int(200 + 45 * sev), int(110 * (1 - sev)), int(40 * (1 - sev)), 225]
-    if R >= 0.50:
-        return [37, 99, 235, 220]
-    if R >= 0.10:
-        return [56, 152, 210, 210]
-    return [34, 160, 70, 210]
+def precompute_player_data(df, edges_df, history_df, summary_df, ref_summary_df, params, mode, seed_ids):
+    """Precompute all simulation frames and graph metadata into one compact dict."""
+    median_area = float(df["area_ha"].median())
+    plants_per_ha = int(params["plants_per_ha"])
+    base_beta = float(params["base_beta"])
+    vec_density = float(params["vector_density"])
+    base_rec = float(params["cluster_recovery_rate"])
+
+    id_to_idx = {int(cid): idx for idx, cid in enumerate(df["id"])}
+    nodes = []
+    for r in df.itertuples(index=False):
+        area = float(r.area_ha)
+        suit = float(r.vector_suitability)
+        beta_c = base_beta * vec_density * suit
+        gamma_c = base_rec * (median_area / area) ** 0.35
+        r0_c = beta_c / max(gamma_c, 1e-6)
+        nodes.append({
+            "id": int(r.id),
+            "name": str(r.name),
+            "canton": str(r.canton),
+            "lat": float(r.lat),
+            "lon": float(r.lon),
+            "area_ha": area,
+            "n_plants": int(area * plants_per_ha),
+            "suitability": round(suit, 2),
+            "local_r0": round(r0_c, 2),
+            "radius": int(3000 + 160 * math.sqrt(area)),
+        })
+
+    edges = []
+    if not edges_df.empty:
+        for e in edges_df.itertuples(index=False):
+            edges.append({
+                "src_idx": id_to_idx[int(e.src)],
+                "dst_idx": id_to_idx[int(e.dst)],
+                "lon1": float(e.lon1),
+                "lat1": float(e.lat1),
+                "lon2": float(e.lon2),
+                "lat2": float(e.lat2),
+                "distance_km": float(e.distance_km),
+                "crosses_barrier": bool(e.crosses_barrier),
+                "edge_color": list(e.edge_color),
+                "edge_width": float(e.edge_width),
+            })
+
+    frames = []
+    for step, grp in history_df.groupby("step", sort=True):
+        s_idx = int(step)
+        s_row = summary_df.iloc[s_idx]
+        ref_row = ref_summary_df.iloc[s_idx]
+        sir = [
+            [round(float(r.S), 4), round(float(r.I), 4), round(float(r.R), 4)]
+            for r in grp.itertuples(index=False)
+        ]
+        frames.append({
+            "t": s_idx,
+            "sir": sir,
+            "h_ha": round(float(s_row["Healthy_ha"])),
+            "i_ha": round(float(s_row["Infected_ha"])),
+            "r_ha": round(float(s_row["Recovered_ha"])),
+            "h_c": int(s_row["Healthy_clusters"]),
+            "i_c": int(s_row["Infected_clusters"]),
+            "r_c": int(s_row["Recovered_clusters"]),
+            "cum_ha": round(float(s_row["Cumulative_affected_ha"])),
+            "ref_cum_ha": round(float(ref_row["Cumulative_affected_ha"])),
+        })
+
+    default_sel = id_to_idx[seed_ids[0]] if seed_ids and seed_ids[0] in id_to_idx else 0
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "frames": frames,
+        "breakthrough": float(params["breakthrough_threshold"]),
+        "mode_name": mode,
+        "n_edges": len(edges),
+        "n_alps": int(edges_df["crosses_barrier"].sum()) if not edges_df.empty else 0,
+        "default_selected": default_sel,
+    }
 
 
 def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Cluster SIR + Graph)", n_steps=40, seed=42):
     rng = np.random.default_rng(seed)
     n = len(df)
-    id_to_idx = {int(r["id"]): idx for idx, r in df.iterrows()}
 
-    adj = {i: [] for i in range(n)}
-    if not edges_df.empty:
-        for _, e in edges_df.iterrows():
-            u, v = id_to_idx[int(e["src"])], id_to_idx[int(e["dst"])]
-            adj[u].append((v, float(e["distance_km"]), bool(e["crosses_barrier"])))
-            adj[v].append((u, float(e["distance_km"]), bool(e["crosses_barrier"])))
-
+    ids = df["id"].astype(int).tolist()
     areas = df["area_ha"].to_numpy(dtype=float)
     median_area = float(np.median(areas))
     suitability = df["vector_suitability"].to_numpy(dtype=float)
+    id_to_idx = {cid: idx for idx, cid in enumerate(ids)}
+
+    adj = {i: [] for i in range(n)}
+    if not edges_df.empty:
+        for e in edges_df.itertuples(index=False):
+            u, v = id_to_idx[int(e.src)], id_to_idx[int(e.dst)]
+            adj[u].append((v, float(e.distance_km), bool(e.crosses_barrier)))
+            adj[v].append((u, float(e.distance_km), bool(e.crosses_barrier)))
 
     S = np.ones(n)
     I = np.zeros(n)
@@ -112,7 +181,6 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
 
     vec_density = float(params["vector_density"])
     base_beta = float(params["base_beta"])
-    plants_per_ha = int(params["plants_per_ha"])
     breakthrough = float(params["breakthrough_threshold"])
     base_rec = float(params["cluster_recovery_rate"])
     dist_decay = float(params["distance_decay"])
@@ -126,34 +194,12 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
 
     for t in range(n_steps + 1):
         for i in range(n):
-            row = df.iloc[i]
-            if I[i] >= breakthrough:
-                status = "Infected (Breakthrough)"
-            elif I[i] >= 0.01:
-                status = "Infected (Early)"
-            elif R[i] >= 0.50:
-                status = "Recovered (Uprooted)"
-            else:
-                status = "Healthy"
-
             history.append({
                 "step": t,
-                "id": int(row["id"]),
-                "name": row["name"],
-                "canton": row["canton"],
-                "lat": float(row["lat"]),
-                "lon": float(row["lon"]),
-                "area_ha": float(areas[i]),
-                "n_plants": int(areas[i] * plants_per_ha),
+                "id": ids[i],
                 "S": float(S[i]),
                 "I": float(I[i]),
                 "R": float(R[i]),
-                "S_pct": f"{S[i] * 100:.1f}%",
-                "I_pct": f"{I[i] * 100:.1f}%",
-                "R_pct": f"{R[i] * 100:.1f}%",
-                "status": status,
-                "radius": int(3500 + 220 * math.sqrt(areas[i])),
-                "color": node_color(S[i], I[i], R[i], breakthrough),
             })
 
         summary.append({
@@ -190,7 +236,6 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
                     k_eff += dist_factor * barrier_factor * sev
 
             p_nbr = ca_infection_prob(p_graph, k_eff) if k_eff > 0 else 0.0
-            # Combine neighbor spread with rare long-range jumps (e.g. insect in a car)
             p_jump = 1.0 - (1.0 - p_nbr) * (1.0 - noise_prob)
 
             if mode == "Boolean Graph (Prof. Simplified)":
@@ -201,22 +246,18 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
                     if rng.random() < q_size:
                         S_next[i], I_next[i], R_next[i] = 0.0, 0.0, 1.0
             else:
-                # New introduction into a clean cluster
                 if I[i] < 0.001 and S[i] > 0.05 and rng.random() < p_jump:
                     intro = min(init_inf, S[i])
                     S_next[i] -= intro
                     I_next[i] += intro
 
-                # Within-cluster SIR update
                 if I_next[i] > 0.0:
                     beta_c = base_beta * vec_density * suitability[i]
                     size_scale = (median_area / areas[i]) ** 0.35
-                    # Uprooting ramps up once infection passes the breakthrough threshold
                     gamma_c = base_rec * size_scale * (1.0 if I_next[i] >= breakthrough else 0.15)
 
                     s_new, i_new, r_new = sir_step(S_next[i], I_next[i], R_next[i], beta_c, gamma_c, dt=0.5)
 
-                    # Extinction floor to avoid tiny ODE leftovers
                     if i_new < 0.005 and r_new > 0.25:
                         r_new = min(1.0, r_new + i_new)
                         i_new = 0.0
