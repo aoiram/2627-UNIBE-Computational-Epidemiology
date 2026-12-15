@@ -1,5 +1,105 @@
-\chapter{Source code}
+\chapter{Source code and reproduction}
+\label{ch:sourceCode}
 
-All scripts used for data processing and analysis were version-controlled and hosted on a public GitHub repository \cite{GitHub}. This ensures the workflow is documented, transparent, and accessible for future replication.
+All scripts used for the simulation and the analysis are version-controlled and hosted on a public
+GitHub repository \cite{GitHub}. This ensures the workflow is documented, transparent, and
+accessible for future replication.
 
-Repository link : \href{https://github.com/aoiram/TODO}{https://github.com/aoiram/TODO}
+Repository link: \url{https://github.com/aoiram/2627-UNIBE-Computational-Epidemiology}
+
+\section{Repository layout}
+
+\sloppy
+
+\begin{itemize}
+    \item \texttt{src/data.py} --- the region table (Table~\ref{table:regions}), the haversine
+          distance, the Alpine barrier rule and the calibration from data
+          (Section~\ref{sec:calibration});
+    \item \texttt{src/model.py} --- graph construction, the cluster SIR step, the Gillespie SIR and
+          the full two-level simulation;
+    \item \texttt{src/app.py} --- the interactive Streamlit application;
+    \item \texttt{high\_risk\_analysis/}\allowbreak\texttt{fast\_model.py} --- the simulation loop without the
+          per-step history table, used for the Monte Carlo study;
+    \item \texttt{high\_risk\_analysis/}\allowbreak\texttt{verify.py} --- checks that the fast model
+          is bit-identical to \texttt{src/model.py};
+    \item \texttt{high\_risk\_analysis/}\allowbreak\texttt{run\_batch.py} --- runs the simulations, writes
+          \texttt{results.csv};
+    \item \texttt{high\_risk\_analysis/}\allowbreak\texttt{analyse.py} --- statistics and plots from
+          \texttt{results.csv}.
+\end{itemize}
+
+\fussy
+Only the scripts are versioned; all outputs (CSV, PNG, TXT) are generated and ignored by git.
+
+\section{Reproducing the results}
+
+Python $\ge$ 3.10 is required (tested with 3.13). From the repository root:
+
+\begin{lstlisting}[language=bash]
+python3 -m venv .venv
+source .venv/bin/activate
+pip install numpy pandas scipy statsmodels networkx matplotlib
+
+# optional: check the fast model against src/model.py (ends with ALL IDENTICAL)
+python high_risk_analysis/verify.py
+
+# the Monte Carlo study (about 5 s, writes results.csv with 38000 rows)
+python high_risk_analysis/run_batch.py
+
+# the statistics and the four plots (about 10 s)
+python high_risk_analysis/analyse.py
+
+# the sensitivity analysis without long-range jumps
+python high_risk_analysis/run_batch.py --noise 0 \
+    --out high_risk_analysis/results_noise0.csv
+python high_risk_analysis/analyse.py results_noise0.csv sensitivity_noise0/
+\end{lstlisting}
+
+The interactive application is started with:
+
+\begin{lstlisting}[language=bash]
+cd src
+uv run streamlit run app.py
+\end{lstlisting}
+
+\section{Generated files}
+
+{\small
+\begin{longtable}[c]{|l|l|}
+    \hline
+    File & Content \\
+    \hline
+    \endfirsthead
+    \hline
+    File & Content \\
+    \hline
+    \endhead
+    \multicolumn{2}{r}{\small \it The table continues on the next page} \\
+    \normalsize
+    \endfoot
+    \hline
+    \caption{Files produced by \texttt{run\_batch.py} and \texttt{analyse.py}.}
+    \label{table:outputs}
+    \endlastfoot
+
+    \lstinline!results.csv! & one row per start $\times$ run $\times$ region \\
+    \lstinline!region_start_stats.csv! & $P$(infected) with Wilson CI, KM and observed quartiles, severity \\
+    \lstinline!spearman_start_locations.csv! & Table~\ref{table:spearman} \\
+    \lstinline!logit.txt! & logistic regression, odds ratios, LR test \\
+    \lstinline!network_vs_risk.csv! & network measures per region \\
+    \lstinline!network_correlation.csv! & Table~\ref{table:networkCorr} \\
+    \lstinline!heatmap_infection_probability.png! & Figure~\ref{fig:heatmapProb} \\
+    \lstinline!heatmap_severity.png! & Figure~\ref{fig:heatmapSeverity} \\
+    \lstinline!boxplot_arrival_time.png! & Figure~\ref{fig:arrival} \\
+    \lstinline!network_vs_risk.png! & Figure~\ref{fig:networkRisk} \\
+    \lstinline!sensitivity_noise0/! & the same outputs with $\epsilon = 0$ \\
+\end{longtable}
+}
+
+\section{Note on the network at the calibrated threshold}
+
+With the calibrated 50~km threshold, Basel-Landschaft \& Fricktal and Bündner Herrschaft have no
+edges. An outbreak seeded there spreads only through the long-range jump probability $\epsilon$,
+which is why the $\epsilon = 0$ sensitivity run gives them an infection probability of exactly 0
+for every other region. This is a property of the calibrated graph and must be kept in mind when
+interpreting those two start locations.

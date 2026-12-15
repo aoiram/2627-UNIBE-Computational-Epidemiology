@@ -3,4 +3,114 @@
 
 \section{Discussion}
 
-\section{Future Work}
+\subsection{What the model says}
+
+The study gives a consistent answer to the question posed in Chapter~\ref{ch:intro}. Whatever
+border region the first outbreak occurs in, the regions at highest risk are the same four:
+Côtes de l'Orbe \& Bonvillars, La Côte, Lavaux and Chablais Vaudois, with infection probabilities
+of 0.73--0.99 within the 40-step horizon, followed by the Valais at 0.64--0.73. The ranking is
+driven by network position --- closeness centrality explains it with $\rho = 0.95$ --- and not by
+vineyard area ($p = 0.38$) or by vector suitability ($p = 0.16$). The logistic model separates the
+two factors cleanly: region effects reach odds ratios above 11, start-location effects stay between
+1.03 and 1.37.
+
+Three results are worth emphasising because they are not obvious from the input table.
+
+\textbf{Probability and severity rank differently.} Côtes de l'Orbe \& Bonvillars has the highest
+probability of being reached but ends with 28\% of its area affected, while La Côte ends with 47\%.
+The size scaling of the removal rate means a small region is sanitised faster than a large one, so a
+surveillance plan built on arrival probability alone and one built on expected loss do not point at
+the same places.
+
+\textbf{The Alpine barrier dominates the geography.} The model reproduces the separation visible in
+the real epidemic: the Ticino start gives a risk profile that correlates only at
+$\rho \approx 0.5$ with the three northern starts, while those three correlate at $\rho \ge 0.95$
+with each other. This matches the history of FD in Switzerland, where the 2004 Ticino epidemic and
+the 2015 appearance north of the Alps are, by the genetic evidence, two separate introductions
+rather than one continuous front \cite{cadena_i_canals_high-resolution_2026}.
+
+\textbf{Two different threats for two parts of the country.} The $\epsilon = 0$ sensitivity run
+splits the country in two. The Lake Geneva basin keeps probabilities of 0.71--0.96 from a Geneva
+start without any long-range jump, so its risk is local, vector-driven spread. Eastern and northern
+Switzerland --- Zürich, Schaffhausen, Thurgau \& St.~Gallen, Basel-Landschaft \& Fricktal, Bündner
+Herrschaft --- drop to exactly 0, so their entire risk in the full model comes from human-mediated
+introduction. The policy implication differs accordingly: vector control and uprooting around
+western Switzerland, and control of planting material and nursery traceability everywhere else.
+This is consistent with the EFSA conclusion that generalised hot-water treatment of planting
+material is the single largest lever available \cite{efsa_risk_2016}, and with the homogeneous
+genotype profiles found in Swiss vineyards north of the Alps, which point to introduction through
+infected planting material \cite{cadena_i_canals_high-resolution_2026}.
+
+\subsection{Limitations}
+
+The model is deliberately coarse and its results should be read as a relative ranking, not as
+predictions of dates or hectares.
+
+\textbf{Spatial resolution.} A wine region is represented by a single centroid and a single area.
+Regions are not points: La Côte spans more than 30~km, so a single centroid distance is a crude
+summary of how close two regions actually are. A finer discretisation (communes, or the actual
+vineyard parcels) would change the graph, and with it the ranking.
+
+\textbf{The graph is a modelling assumption.} The 50~km threshold is derived from the data, but it
+is still a threshold, and it decides which regions are isolated. Basel-Landschaft \& Fricktal and
+Bündner Herrschaft have no edges at 50~km and would acquire some at 70~km, which would raise their
+risk substantially. The correlation between risk and centrality in Section~\ref{ch:results} is
+partly a property of this construction rather than an empirical finding.
+
+\textbf{No explicit vector dynamics.} \emph{S.\ titanus} is univoltine and has a well-described
+stage structure, a latency period and a temperature-dependent development
+\cite{chuche_biology_2014, maggi_stage-structured_2013}. All of this is compressed into a
+suitability score and a time step interpreted as one generation. Vector-explicit FD models exist
+\cite{lessio_mathematical_2015, maggi_stage-structured_2013} and would be the natural refinement,
+but they require per-region vector monitoring data that we do not have.
+
+\textbf{Unfitted parameters.} The cluster parameters $\beta_0$, $\gamma_0$, $\theta$ and $I_0$ come
+from the literature and from plausibility, not from Swiss prevalence time series, which do not exist
+at regional resolution. The absolute values --- 2\,292~ha affected after 40 steps, a median arrival
+at step 22 --- therefore carry little weight; the comparisons between regions, which use common
+random numbers and the same parameters everywhere, carry most of it.
+
+\textbf{No alternative hosts or vectors.} Gone-wild grapevines in forests act as a phytoplasma
+reservoir, and \emph{Orientus ishidae} has been found carrying the FD genotype in Ticino
+\cite{oggier_gone-wild_2024}. Neither is in the model, and both would increase the effective
+transmission between neighbouring regions, particularly in and around Ticino.
+
+\textbf{Static control.} Removal is a fixed rate with a threshold. Real control is a decision
+process: a region that detects FD changes its behaviour, applies mandatory insecticide treatments
+and establishes buffer zones \cite{eu_2019_2072}. The model cannot evaluate those interventions.
+
+\section{Future work}
+
+Several extensions follow directly from the limitations above and would not require changing the
+structure of the model.
+
+\begin{itemize}
+    \item \textbf{Finer spatial units.} Replace the 19 regions with communal vineyard statistics.
+          The data exist, the graph construction is unchanged, and the question of whether the
+          ranking survives a tenfold increase in resolution is a meaningful test of the result.
+    \item \textbf{Edge weights from real movement.} Centroid distance is a proxy for the
+          vector-plus-human movement that actually happens. Nursery supply chains and
+          grapevine-material trade flows would give a far better-grounded graph, and the genotyping
+          results suggest they would change which regions are connected
+          \cite{cadena_i_canals_high-resolution_2026}.
+    \item \textbf{Vector-explicit cluster dynamics.} Replace the within-region SIR by an
+          SIR-plus-vector compartment model with a latency period
+          \cite{maggi_stage-structured_2013, lessio_mathematical_2015}, and drive it with regional
+          temperature data instead of a static suitability score.
+    \item \textbf{Control scenarios.} The natural use of a model like this is to compare
+          interventions: targeted surveillance of the top-ranked regions against uniform
+          surveillance, tighter planting-material control against more intensive vector control.
+          The $\epsilon = 0$ run is a first, extreme version of the second comparison; intermediate
+          values of $\epsilon$ and region-specific $\gamma$ would turn it into a proper
+          cost-effectiveness question.
+    \item \textbf{Validation against observed timing.} The model currently reproduces the
+          2004/2015 Alpine delay by construction, through the barrier penalty. A real validation
+          would calibrate the barrier penalty and the jump probability so that the simulated arrival
+          order matches the documented detection years (Ticino 2004, Vaud 2015, Valais 2020,
+          Geneva 2021, Neuchâtel and Basel 2025) and then test the ranking out of sample.
+\end{itemize}
+
+Within its assumptions, the message of the study is simple enough to act on: in Switzerland, the
+regions most exposed to Flavescence dorée are those best connected to the rest of the vineyard
+network, the Lake Geneva basin faces local spread while the rest of the country faces human-mediated
+introduction, and neither of these follows from how much wine a region produces.

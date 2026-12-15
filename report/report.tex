@@ -12,8 +12,8 @@
 \newif\ifisconfidential    \isconfidentialfalse
 % \newif\ifisconfidential	\isconfidentialtrue
 
-\newif\ifisdraft\isdrafttrue
-% \newif\ifisdraft\isdraftfalse
+% \newif\ifisdraft\isdrafttrue
+\newif\ifisdraft\isdraftfalse
 
 \usepackage{hyperref}
 \hypersetup{
@@ -21,7 +21,7 @@
     linkcolor=black,
     filecolor=black,
     urlcolor=blue,
-    pdftitle={report},
+    pdftitle={Flavescence doree in Swiss vineyards},
     pdfpagemode=FullScreen,
 }
 
@@ -32,9 +32,9 @@
 \newcommand{\docLogo}{template/logo_unibern.png}
 % \newcommand{\docLogo}{template/logo_unifr.png}
 
-\newcommand{\docTitle}{TODO TITLE}
-\newcommand{\docSubtitle}{TODO SUBITLTE}%laisser vide si pas de sous-titre
-\newcommand{\docAuthor}{Mario Amos}
+\newcommand{\docTitle}{Flavescence dorée in Swiss vineyards}
+\newcommand{\docSubtitle}{A two-level network model of regional spread risk}%laisser vide si pas de sous-titre
+\newcommand{\docAuthor}{Mario Amos, Andy Mucyo Nkunzimana}
 
 \newcommand{\docAcademicYears}{2025-2026}
 
@@ -103,7 +103,6 @@
     \markboth{Bibliography}{Bibliography}
     \bibliographystyle{IEEEtran}
     \bibliography{biblio}
-    \nocite{*} %ajoute tout ce qu'il y a dans le bibtex
 
     \hypersetup{
         citecolor=blue,
@@ -131,8 +130,6 @@
 
 % Annexes
 % +---------------------------------------------------------------+
-    \appendix
-
     % \includepdf[pages=-, scale=1, angle=90,  offset=0 0]{HEIG-TB-CARAMLLM/doc_latex/tb-planification.pdf}
 
 \end{document}

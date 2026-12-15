@@ -1,2 +1,238 @@
 \chapter{Results}
 \label{ch:results}
+
+\section{Calibrated network and a single epidemic}
+
+Calibrating the model on the region table (Section~\ref{sec:calibration}) gives a connection
+threshold of $d_{\max} = 50$~km, which produces 24 edges between the 19 regions
+(Figure~\ref{fig:networkMap}). Four of them cross the Alpine divide and carry the 85\% penalty.
+The network is not connected: it splits into one large component of 11 regions (the Lake Geneva
+basin, the Three-Lakes area and Valais), one component of 3 regions in Ticino and the Misox, one
+component of 3 regions in eastern Switzerland (Zürich, Schaffhausen, Thurgau \& St.~Gallen), and
+two isolated regions --- Basel-Landschaft \& Fricktal and Bündner Herrschaft. The two isolated
+regions matter for the interpretation below: an outbreak there can leave the region \emph{only}
+through a long-range jump.
+
+Figure~\ref{fig:exampleRun} shows one simulation seeded in Sottoceneri. After 40 steps,
+2\,292~ha of the 14\,335~ha are affected ($I+R$), with 10 of the 19 regions carrying an active
+infection. The well-mixed reference, run from the same seed, reaches 7\,951~ha, i.e. 3.5 times
+more, and infects all 19 regions. The spatial structure --- distance decay and the Alpine barrier
+--- therefore slows the epidemic by a large factor, which is consistent with what is observed:
+FD took 11 years to appear north of the Alps after the 2004 Ticino detection
+\cite{cadena_i_canals_high-resolution_2026}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/example_run.png}
+    \caption{One simulation with a first outbreak in Sottoceneri (seed 42, 40 steps).
+    Left: the three compartments in hectares. Right: cumulative affected area of the two-level
+    model against the well-mixed reference run from the same seed.}
+    \label{fig:exampleRun}
+\end{figure}
+
+\section{Which regions are at highest risk}
+
+Figure~\ref{fig:heatmapProb} gives the infection probability of each region for each of the four
+start locations, over 500 paired runs each. Table~\ref{table:riskRanking} aggregates it into a
+single ranking.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/heatmap_infection_probability.png}
+    \caption{Probability that a region is infected ($I \ge 0.01$) within 40 steps, per region and
+    start location, over 500 runs per start location. Rows are sorted by the mean across start
+    locations. ``Start'' marks the region that was seeded.}
+    \label{fig:heatmapProb}
+\end{figure}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|r|l|r|l|r|r|}
+        \hline
+        Rank & Region & Mean $P$ & Range over starts & KM median & Affected \\
+        \hline
+        1  & Côtes de l'Orbe \& Bonvillars & 0.82 & 0.77--0.95 & 26 & 0.28 \\
+        2  & La Côte                       & 0.81 & 0.73--0.99 & 25 & 0.47 \\
+        3  & Lavaux                        & 0.81 & 0.75--0.95 & 27 & 0.39 \\
+        4  & Chablais Vaudois              & 0.79 & 0.74--0.93 & 27 & 0.37 \\
+        5  & Lower Valais                  & 0.73 & 0.70--0.81 & 29 & 0.37 \\
+        6  & Vully                         & 0.68 & 0.65--0.73 & 31 & 0.18 \\
+        7  & Neuchâtel                     & 0.68 & 0.66--0.71 & 31 & 0.22 \\
+        8  & Central Valais                & 0.65 & 0.63--0.70 & 33 & 0.34 \\
+        9  & Upper Valais                  & 0.64 & 0.62--0.68 & 33 & 0.26 \\
+        10 & Misox                         & 0.62 & 0.49--0.99 & 27 & 0.24 \\
+        11 & Bielersee                     & 0.62 & 0.59--0.64 & 33 & 0.15 \\
+        12 & Sopraceneri                   & 0.62 & 0.48--1.00 & 26 & 0.36 \\
+        13 & Genève                        & 0.56 & 0.56--0.56 & 37 & 0.27 \\
+        14 & Zürich                        & 0.49 & 0.48--0.50 & $>$40 & 0.12 \\
+        15 & Schaffhausen                  & 0.47 & 0.45--0.50 & 40 & 0.11 \\
+        16 & Sottoceneri                   & 0.46 & 0.45--0.46 & $>$40 & 0.26 \\
+        17 & Thurgau \& St. Gallen         & 0.46 & 0.45--0.47 & $>$40 & 0.10 \\
+        18 & Basel-Landschaft \& Fricktal  & 0.30 & 0.29--0.31 & $>$40 & 0.10 \\
+        19 & Bündner Herrschaft            & 0.28 & 0.27--0.29 & $>$40 & 0.08 \\
+        \hline
+    \end{tabular}
+    \caption{Regional risk ranking, averaged over the four start locations (the start region itself
+    is excluded). ``KM median'' is the Kaplan--Meier median arrival time in steps, averaged over
+    start locations; ``Affected'' is the mean $I+R$ share at step 40. Wilson 95\% confidence
+    intervals are at most $\pm 0.05$ wide for every cell of Figure~\ref{fig:heatmapProb}.}
+    \label{table:riskRanking}
+\end{table}
+
+Four regions stand out, and they are the same four regardless of where the epidemic starts:
+Côtes de l'Orbe \& Bonvillars, La Côte, Lavaux and Chablais Vaudois, with mean infection
+probabilities of 0.79--0.82 and a worst case of 0.93--0.99 when the outbreak starts in Geneva. The
+Valais follows at 0.64--0.73. At the other end, the two regions that are isolated in the network,
+Basel-Landschaft \& Fricktal and Bündner Herrschaft, stay at 0.28--0.30, and the eastern
+Switzerland component at 0.46--0.49.
+
+Infection probability and severity are not the same ranking. La Côte combines a high probability
+(0.81) with the largest mean affected share (0.47) and the highest mean peak infection (0.27),
+because it is both well connected and large (1\,980~ha). Côtes de l'Orbe \& Bonvillars tops the
+probability ranking but only reaches an affected share of 0.28: it is reached often, but being
+small (380~ha) it is sanitised quickly, which is the size scaling of $\gamma_i$ at work. For
+surveillance planning the two readings are complementary --- where will FD arrive first, and where
+will it do the most damage.
+
+A start location is not equally dangerous for the country as a whole. Seeding Geneva or
+Sottoceneri leads to a mean affected share of 0.90--0.92 in the start region itself and spreads
+widely, whereas seeding the isolated Basel-Landschaft \& Fricktal or Bündner Herrschaft affects
+0.46--0.54 of the start region and barely propagates.
+
+\section{Arrival times}
+
+Figure~\ref{fig:arrival} shows the distribution of the first infection step. Within the connected
+Lake Geneva component, a first outbreak in Geneva reaches La Côte at a median of 14 steps
+(IQR 8--20) and Lavaux at 22 (IQR 15--28), while the same regions are reached at a median of 28--30
+steps when the outbreak starts in an isolated region. A start in Sottoceneri reaches Sopraceneri
+at a median of 12 steps and the Misox at 13, but nothing else before step 20.
+
+This gradient is the practical content of the model: once FD is established in Geneva or Vaud, the
+rest of the Lake Geneva basin has roughly one to two decades of lead time, not more.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/boxplot_arrival_time.png}
+    \caption{First infection step per region, one panel per start location. Box = IQR,
+    line = median. Only infected runs are shown; runs where the region was never infected are
+    censored at step 40 and are reflected in the Kaplan--Meier estimates of
+    Table~\ref{table:riskRanking}, not in the boxes.}
+    \label{fig:arrival}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/heatmap_severity.png}
+    \caption{Mean affected share ($I+R$) at step 40 and mean peak infection per region and start
+    location.}
+    \label{fig:heatmapSeverity}
+\end{figure}
+
+\section{Does the ranking depend on where the epidemic starts?}
+
+The Spearman rank correlations between the regional risk profiles of the four start locations are
+given in Table~\ref{table:spearman}. The three start locations north of the Alps give almost
+interchangeable rankings ($\rho = 0.95$--$0.98$). The Ticino start is clearly different
+($\rho = 0.45$--$0.55$ against the other three), because it puts the Ticino component at the top
+and leaves the rest of the country to long-range jumps.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|r|r|r|r|}
+        \hline
+        & Genève & Bündner H. & Basel-L. & Sottoceneri \\
+        \hline
+        Genève              & 1.00 & 0.98 & 0.95 & 0.55 \\
+        Bündner Herrschaft  & 0.98 & 1.00 & 0.98 & 0.53 \\
+        Basel-Landschaft    & 0.95 & 0.98 & 1.00 & 0.45 \\
+        Sottoceneri         & 0.55 & 0.53 & 0.45 & 1.00 \\
+        \hline
+    \end{tabular}
+    \caption{Spearman rank correlation of the regional infection probabilities between start
+    locations.}
+    \label{table:spearman}
+\end{table}
+
+The logistic regression confirms both halves of this picture. In the additive model
+\texttt{infected $\sim$ region + start} ($n = 36\,000$ non-start observations, pseudo-$R^2 = 0.077$),
+the region effects are large and strongly significant: taking Bündner Herrschaft as reference, the
+odds ratio is 12.2 for Côtes de l'Orbe \& Bonvillars, 11.7 for La Côte and 11.5 for Lavaux
+(all $p < 10^{-100}$), while the start-location effects are much smaller (odds ratios 1.03 for
+Basel-Landschaft, 1.33 for Sottoceneri, 1.37 for Genève). Where a region sits matters far more than
+where the epidemic begins. The interaction is nevertheless real --- the likelihood-ratio test against
+\texttt{region $\times$ start} gives $\chi^2 = 1515.4$, $\text{df} = 50$, $p = 1.9 \times 10^{-284}$,
+and the AIC drops from 44\,300 to 42\,884 --- which is exactly the Ticino-versus-rest effect visible
+in Table~\ref{table:spearman}.
+
+\section{Risk is explained by network position, not by vineyard size}
+
+Figure~\ref{fig:networkRisk} and Table~\ref{table:networkCorr} relate the mean regional risk to the
+structural properties of the graph. The correlations are high for every centrality measure, with
+closeness leading at $\rho = 0.95$, and they are not significant for vineyard area
+($\rho = 0.21$, $p = 0.38$) or vector suitability ($\rho = 0.34$, $p = 0.16$).
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|r|r|}
+        \hline
+        Measure & Spearman $\rho$ & $p$ \\
+        \hline
+        Closeness centrality & 0.947 & $< 0.001$ \\
+        Degree               & 0.923 & $< 0.001$ \\
+        Weighted degree      & 0.892 & $< 0.001$ \\
+        Betweenness          & 0.859 & $< 0.001$ \\
+        Component size       & 0.830 & $< 0.001$ \\
+        Vector suitability   & 0.338 & 0.157 \\
+        Vineyard area        & 0.214 & 0.378 \\
+        \hline
+    \end{tabular}
+    \caption{Spearman correlation between mean regional infection probability (averaged over the
+    four start locations) and network measures or region attributes, $n = 19$.}
+    \label{table:networkCorr}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{figures/network_vs_risk.png}
+    \caption{Mean infection probability against weighted degree, betweenness and size of the network
+    component the region belongs to.}
+    \label{fig:networkRisk}
+\end{figure}
+
+The result should be read with care, since the risk and the network are two readings of the same
+model: the graph is what drives transmission, so finding that risk follows centrality is partly
+circular. What the figure does show is \emph{which} aspect of position matters. Being inside the
+large 11-region component is worth about 0.3 in probability compared with being isolated, and
+suitability --- the biological parameter --- is dominated by it. Only the severity ranking, not the
+probability ranking, responds to area and suitability.
+
+\section{Sensitivity: without long-distance jumps}
+
+Setting $\epsilon = 0$ and repeating the whole experiment separates the two transmission routes.
+The result is stark: with jumps switched off, every region outside the start region's own network
+component has an infection probability of exactly 0 (Figure~\ref{fig:heatmapNoise0}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/heatmap_infection_probability_noise0.png}
+    \caption{Sensitivity analysis with the long-range jump probability set to zero
+    ($\epsilon = 0$, 500 runs per start location). Only regions in the start region's own network
+    component can be reached.}
+    \label{fig:heatmapNoise0}
+\end{figure}
+
+A start in Geneva still infects La Côte with probability 0.96, Lavaux with 0.84, Côtes de l'Orbe
+with 0.79 and Chablais Vaudois with 0.71, and reaches the Valais with 0.16--0.39. A start in
+Sottoceneri still infects Sopraceneri (0.97) and the Misox (0.99) but nothing else. Starts in the
+two isolated regions infect nothing at all. The Spearman correlation between the Geneva and
+Sottoceneri profiles becomes negative ($\rho = -0.46$), and the logistic model is not estimable
+because most cells are exactly 0 (perfect separation), which is reported rather than raised as an
+error.
+
+Two conclusions follow. First, the high baseline risk of 0.28--0.50 seen in the disconnected
+regions of Figure~\ref{fig:heatmapProb} is entirely produced by the long-range jump term, not by
+vineyard-to-vineyard spread: for eastern and northern Switzerland, the realistic threat is a human
+introduction, which is precisely what the genotyping data suggest for the actual Swiss epidemic
+\cite{cadena_i_canals_high-resolution_2026}. Second, the top of the ranking is robust: the Lake
+Geneva regions remain at 0.71--0.96 from a Geneva start even with $\epsilon = 0$, so their risk
+comes from local spread and would not be removed by perfect control of planting material alone.

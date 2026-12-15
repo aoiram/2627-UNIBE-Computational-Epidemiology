@@ -1,67 +1,81 @@
 \chapter{Introduction}
 \label{ch:intro}
 
+\section{Flavescence dorée}
 
-\section{Demo}
+Flavescence dorée (FD) is a disease of grapevine caused by a phytoplasma, a wall-less bacterium
+restricted to the phloem. Infected vines show leaf yellowing or reddening, shrivelled bunches and
+non-lignified shoots, and they typically decline until they die. There is no curative treatment
+that can be applied in the field \cite{blw_flavescence}, so management consists of removing
+infected plants, controlling the vector and restricting the movement of planting material.
 
-\subsection{2 column}
+The disease is spread from vine to vine by the American grapevine leafhopper
+\emph{Scaphoideus titanus}, a univoltine, grapevine-specialised species introduced to Europe from
+North America \cite{chuche_biology_2014, gonella_scaphoideus_2024}. The insect acquires the
+phytoplasma while feeding on an infected vine, needs a latency period of several weeks before it
+becomes infectious, and then stays infectious for the rest of its life. Its own dispersal range is
+short, on the order of a few tens of metres to a few hundred metres per generation, which makes
+local spread strongly distance-dependent. Long-distance spread is instead dominated by human
+activity: infected planting material, and the passive transport of insects
+\cite{efsa_risk_2016, cadena_i_canals_high-resolution_2026}.
 
-\begin{multicols}{2}
-[
-    All human things are subject to decay. And when fate summons, Monarchs must obey.
-]
+Because of this combination of severity, an established vector and the absence of a cure,
+FD phytoplasma is listed as a Union quarantine pest (code PHYP64) in the European Union
+\cite{eu_2019_2072}, and Switzerland applies equivalent mandatory control measures. The European
+Food Safety Authority estimated that under the control regime in force FD accounts for roughly
+0.5--1\% of EU grape and wine production, and that generalised hot-water treatment of planting
+material would be the single most effective additional measure \cite{efsa_risk_2016}.
 
-    \blindtext
+\section{Flavescence dorée in Switzerland}
 
-    \blindtext
-\end{multicols}
+Switzerland has about 14\,432 hectares of vineyards \cite{blw_weinjahr}, distributed very unevenly:
+Valais and Vaud together hold more than half of the area, while cantons such as Fribourg or
+Graubünden hold only a few hundred hectares each.
 
-\subsection{Code listing}
+The Swiss epidemic has two distinct chapters. FD was first identified in 2004 in the southernmost
+part of Ticino and then spread through the whole regional winegrowing area despite mandatory control
+measures. Work on gone-wild grapevines in Ticino forests showed that abandoned and feral vines act
+as a phytoplasma reservoir, and that the infection rate in \emph{S. titanus} collected there matched
+that of heavily infested cultivated vineyards; the alternative vector \emph{Orientus ishidae} was
+also found carrying the same genotype \cite{oggier_gone-wild_2024}. North of the Alps, FD was first
+detected in 2015, in Vaud, and has since progressed in western Switzerland, reaching Geneva and
+Valais \cite{cadena_i_canals_high-resolution_2026, zaugg_flavescence_2026}.
 
-\begin{lstlisting}[language=bash]
-[mamos@binfservas31 mamos]$ apptainer exec /containers/apptainer/subread_2.0.6.sif featureCounts -v
-\end{lstlisting}
+A recent molecular-epidemiology study is directly relevant to how a model of this system should be
+built. Between 2015 and 2022, 4\,212 symptomatic grapevines were sampled in Vaud, Valais and Geneva,
+of which 26.3\% tested positive. The established markers were highly homogeneous --- all samples
+shared the map M54, \emph{dnaK}1 and \emph{vmpA} group II profiles --- which points to introduction
+through infected planting material, while finer SNP markers resolved nine multilocus genotypes and
+revealed local dissemination on top of that \cite{cadena_i_canals_high-resolution_2026}. In other
+words: the epidemic north of the Alps is \emph{not} a continuous diffusion front out of Ticino, but
+a combination of a few human-mediated introductions and local, vector-driven spread around them.
 
-\begin{lstlisting}
-    featureCounts v2.0.6
-\end{lstlisting}
+\section{Question and approach}
 
-\subsection{Table and footnote}
+The operational question we address is: \textbf{given a first outbreak somewhere near the Swiss
+border, which wine regions are at highest risk, and how fast does the disease reach them?}
 
-\begin{longtable}[c]{|l|l|l|l|}
-    \hline
-    Software & Version & Module or container & Container path\footnotemark{} \\
-    \hline
-    \endfirsthead
+Answering this requires a model at the scale at which surveillance decisions are actually taken ---
+the wine region --- rather than at the scale of the individual vine. We therefore use a two-level
+model, in the spirit of metapopulation and network approaches in epidemiology
+\cite{danon_networks_2011, keeling_modeling_2008} and of plant-pathogen invasion models
+\cite{gilligan_epidemiological_2008}. Within a region, the epidemic is described by a compartmental
+SIR model \cite{kermack_contribution_1927}; between regions, transmission follows a distance-weighted
+graph that is penalised across the Alpine divide and complemented by rare long-range jumps.
+This is deliberately coarser than vector-explicit FD models that resolve the leafhopper life cycle
+\cite{maggi_stage-structured_2013, lessio_mathematical_2015}, but it operates at national scale and
+on quantities that are actually recorded for every region (area, vector status, position).
 
-    \hline
-    Software & Version & Module or container & Container path\footnotemark[\value{footnote}]{} \\
-    \hline
-    \endhead
+The contributions of this report are:
 
-    \multicolumn{4}{r}{\small \it The table continues on the next page} \\
-    \normalsize
-    \endfoot
-    \hline
-    \caption{Table of used software and versions}
-    \endlastfoot
-
-    FastQC & 0.11.9-Java-11 & Module &  -\\
-    FastQC & 0.11.9-Java-11 & Module &  -\\
-    fastp & 0.23.4-GCC-10.3.0 & Module &  -\\
-    featureCounts & 2.0.6 & Container &  \lstinline!subread_2.0.6.sif! \\
-    samtools & 1.20 & Container &  \lstinline!hisat2_samtools_408dfd02f175cd88.sif!\\
-    hisat2 & 2.2.1 & Container &  \lstinline!hisat2_samtools_408dfd02f175cd88.sif!
-
-    \footnotetext{On the cluster, all the path mentioned are located in /containers/apptainer/}
-    \label{table:softwaresVersions}
-\end{longtable}
-
-\subsection{Figure}
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=1\linewidth]{figures/go_summary.png}
-    \caption{Enrichement map from overrepresentation analysis}
-    \label{fig:goSummary}
-\end{figure}
+\begin{itemize}
+    \item a two-level cluster-SIR-on-a-graph model of FD spread over the 19 Swiss wine regions,
+          with all parameters calibrated from the regional data table itself
+          (Chapter~\ref{ch:materialAndMethods});
+    \item an interactive Streamlit application that exposes every parameter and compares the
+          spatial model against a well-mixed reference;
+    \item a Monte Carlo risk study with 38\,000 region-level observations, including infection
+          probabilities with confidence intervals, Kaplan--Meier arrival times, a logistic model of
+          region and start-location effects, and a comparison of risk with network centrality
+          (Chapter~\ref{ch:results}).
+\end{itemize}

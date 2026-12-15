@@ -5,4 +5,15 @@ report/out
 .env
 .ipynb_checkpoints
 __pycache__
-*.zip
+*.zipreport/*.aux
+report/*.log
+report/*.fls
+report/*.fdb_latexmk
+report/*.bbl
+report/*.blg
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/_minted*
+report/report.pdf
