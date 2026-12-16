@@ -1319,34 +1319,3 @@ with tab_data:
     st.dataframe(df_vineyards, use_container_width=True, hide_index=True)
 
 # --- Tab 3: Within-cluster Gillespie takeoff (T2) ---
-
-with tab_t2:
-    chosen = st.selectbox("Cluster to inspect", all_names)
-    row = df_vineyards[df_vineyards["name"] == chosen].iloc[0]
-
-    beta_loc = base_beta * vector_density * float(row["vector_suitability"])
-    gamma_loc = cluster_recovery_rate
-    r0_loc = beta_loc / max(gamma_loc, 1e-6)
-    p_takeoff = max(0.0, 1.0 - 1.0 / r0_loc) if r0_loc > 1.0 else 0.0
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Local beta", f"{beta_loc:.2f}")
-    m2.metric("Local R0", f"{r0_loc:.2f}")
-    m3.metric("P(takeoff) = 1 - 1/R0", f"{p_takeoff * 100:.1f}%")
-
-    n_demo = 500
-    sims = cached_gillespie_batch(15, n_demo, beta_loc, gamma_loc, int(random_seed))
-
-    fig_g, ax_g = plt.subplots(figsize=(8, 3.6))
-    takeoffs = 0
-    for sim in sims:
-        if sim["I"].max() >= 25:
-            takeoffs += 1
-        ax_g.step(sim["time"], sim["I"], color="#dc2626", alpha=0.55, lw=1.2)
-
-    ax_g.set_title(f"{chosen} — 15 runs from I0=1 (N={n_demo}, {takeoffs}/15 took off)")
-    ax_g.set_xlabel("Time")
-    ax_g.set_ylabel("Infected vines")
-    ax_g.spines[["top", "right"]].set_visible(False)
-    st.pyplot(fig_g)
-    plt.close(fig_g)
