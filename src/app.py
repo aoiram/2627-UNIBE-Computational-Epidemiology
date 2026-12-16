@@ -227,10 +227,6 @@ PLAYER_TEMPLATE = r"""
       <div class="chart-title">Switzerland — Vineyard compartments (ha)</div>
       <div id="natSirChart"></div>
     </div>
-    <div class="chart-box">
-      <div class="chart-title">Spatial vs. well-mixed reference (cumulative affected ha)</div>
-      <div id="natRefChart"></div>
-    </div>
   </div>
 
   <details id="mathDropdown" class="math-box">
@@ -1082,10 +1078,7 @@ PLAYER_TEMPLATE = r"""
       { label: "Recovered (R)", values: NAT_R, color: "#2563eb" },
     ], MAX_HA, v => Math.round(v).toLocaleString(), step);
 
-    renderLineChart("natRefChart", [
-      { label: DATA.mode_name.split(" (")[0], values: NAT_CUM, color: "#dc2626" },
-      { label: "Well-mixed ref", values: NAT_REF, color: "#64748b", dash: "5,4" },
-    ], MAX_HA, v => Math.round(v).toLocaleString(), step);
+
 
     syncIframeHeight();
   }
