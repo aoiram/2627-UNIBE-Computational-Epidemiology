@@ -266,7 +266,7 @@ new ResizeObserver(syncIframeHeight).observe(appRoot);
 if (IS_WELL_MIXED) edgesChk.checked = false;
 stepSlider.max = maxStep;
 
-let currentStep = Math.min(15, maxStep);
+let currentStep = Math.min(1, maxStep);
 let selectedIdx = DATA.default_selected;
 let currentZoom = 7.1;
 let playing = false;
