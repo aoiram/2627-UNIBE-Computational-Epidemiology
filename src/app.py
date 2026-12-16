@@ -1227,7 +1227,7 @@ player_json = cached_player_json(
     df_vineyards, edges_df, history_df, summary_df, ref_summary_df, sim_events, active_params, model_mode, seed_ids
 )
 
-tab_sim, tab_data, tab_t2 = st.tabs(["Simulation Map", "Data & Calibration", "Cluster Stochasticity (T2)"])
+tab_sim, tab_data = st.tabs(["Simulation Map", "Data & Calibration"])
 
 # --- Tab 1: Unified smooth map, playback, click-to-inspect, and live math ---
 
