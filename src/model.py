@@ -69,8 +69,55 @@ def build_vineyard_graph(df, max_km):
     return pd.DataFrame(edges)
 
 
-def precompute_player_data(df, edges_df, history_df, summary_df, ref_summary_df, params, mode, seed_ids):
-    """Precompute all simulation frames and graph metadata into one compact dict."""
+def _pick_infection_source(rng, mode, dst_idx, I, nbr_contribs, k_eff, p_graph, noise_prob):
+    """Sample which other cluster (or long-range noise) caused a migration using competing hazards."""
+    log_p = -math.log(max(1.0 - p_graph, 1e-9))
+    h_noise = -math.log(max(1.0 - noise_prob, 1e-9))
+
+    other_infected = np.where((I > 0.0) & (np.arange(len(I)) != dst_idx))[0]
+    sources = []
+    weights = []
+
+    if mode == "Well-Mixed Reference (T5)":
+        total_i = float(np.sum(I[other_infected]))
+        h_nbr_total = k_eff * log_p
+        if total_i > 0.0 and h_nbr_total > 0.0:
+            for j in other_infected:
+                sources.append((int(j), False))
+                weights.append(h_nbr_total * float(I[j]) / total_i)
+    else:
+        for nbr, contrib in nbr_contribs:
+            if contrib > 0.0 and nbr != dst_idx:
+                sources.append((int(nbr), False))
+                weights.append(contrib * log_p)
+
+    if h_noise > 0.0:
+        sources.append((-1, True))
+        weights.append(h_noise)
+
+    total_w = sum(weights)
+    if total_w <= 0.0:
+        return -1, True
+
+    r = rng.random() * total_w
+    acc = 0.0
+    chosen_src, is_noise = sources[-1]
+    for (src, noise_flag), w in zip(sources, weights):
+        acc += w
+        if r <= acc:
+            chosen_src, is_noise = src, noise_flag
+            break
+
+    # Attribute long-range noise jumps to another active infected cluster when available
+    if is_noise and len(other_infected) > 0:
+        probs = I[other_infected] / np.sum(I[other_infected])
+        chosen_src = int(rng.choice(other_infected, p=probs))
+
+    return chosen_src, is_noise
+
+
+def precompute_player_data(df, edges_df, history_df, summary_df, ref_summary_df, events, params, mode, seed_ids):
+    """Precompute all simulation frames, flow events, and graph metadata into one compact dict."""
     median_area = float(df["area_ha"].median())
     plants_per_ha = int(params["plants_per_ha"])
     base_beta = float(params["base_beta"])
@@ -136,11 +183,14 @@ def precompute_player_data(df, edges_df, history_df, summary_df, ref_summary_df,
             "ref_cum_ha": round(float(ref_row["Cumulative_affected_ha"])),
         })
 
-    default_sel = id_to_idx[seed_ids[0]] if seed_ids and seed_ids[0] in id_to_idx else 0
+    seed_idxs = [id_to_idx[sid] for sid in seed_ids if sid in id_to_idx]
+    default_sel = seed_idxs[0] if seed_idxs else 0
     return {
         "nodes": nodes,
         "edges": edges,
         "frames": frames,
+        "events": events,
+        "seed_idxs": seed_idxs,
         "breakthrough": float(params["breakthrough_threshold"]),
         "mode_name": mode,
         "n_edges": len(edges),
@@ -191,6 +241,7 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
 
     history = []
     summary = []
+    events = []
 
     for t in range(n_steps + 1):
         for i in range(n):
@@ -220,6 +271,7 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
         global_pressure = float(np.mean(I)) * 4.0  # Well-mixed reference (like T5 mixed=TRUE)
 
         for i in range(n):
+            nbr_contribs = []
             if mode == "Well-Mixed Reference (T5)":
                 k_eff = global_pressure * sev_w
             else:
@@ -233,23 +285,52 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
                         sev = 1.0
                     else:
                         sev = min(1.0, (I[nbr] / max(breakthrough, 0.01)) * sev_w) * I[nbr] * 2.5
-                    k_eff += dist_factor * barrier_factor * sev
+                    contrib = dist_factor * barrier_factor * sev
+                    k_eff += contrib
+                    nbr_contribs.append((nbr, contrib))
 
             p_nbr = ca_infection_prob(p_graph, k_eff) if k_eff > 0 else 0.0
             p_jump = 1.0 - (1.0 - p_nbr) * (1.0 - noise_prob)
 
             if mode == "Boolean Graph (Prof. Simplified)":
                 if S[i] == 1.0 and rng.random() < p_jump:
+                    src_idx, is_noise = _pick_infection_source(
+                        rng, mode, i, I, nbr_contribs, k_eff, p_graph, noise_prob
+                    )
+                    events.append({
+                        "step": t + 1, "src_idx": src_idx, "dst_idx": i,
+                        "is_noise": is_noise, "is_reintro": False,
+                    })
                     S_next[i], I_next[i], R_next[i] = 0.0, 1.0, 0.0
                 elif I[i] == 1.0:
+                    # Log ongoing migrations into already-infected clusters
+                    if rng.random() < p_jump:
+                        src_idx, is_noise = _pick_infection_source(
+                            rng, mode, i, I, nbr_contribs, k_eff, p_graph, noise_prob
+                        )
+                        if src_idx >= 0:
+                            events.append({
+                                "step": t + 1, "src_idx": src_idx, "dst_idx": i,
+                                "is_noise": is_noise, "is_reintro": True,
+                            })
                     q_size = float(np.clip(base_rec * math.sqrt(median_area / areas[i]), 0.02, 0.95))
                     if rng.random() < q_size:
                         S_next[i], I_next[i], R_next[i] = 0.0, 0.0, 1.0
             else:
-                if I[i] < 0.001 and S[i] > 0.05 and rng.random() < p_jump:
-                    intro = min(init_inf, S[i])
-                    S_next[i] -= intro
-                    I_next[i] += intro
+                # Allow migrations into both clean and already-infected clusters while susceptibles remain
+                if S[i] > 0.05 and rng.random() < p_jump:
+                    was_infected = bool(I[i] >= 0.001)
+                    src_idx, is_noise = _pick_infection_source(
+                        rng, mode, i, I, nbr_contribs, k_eff, p_graph, noise_prob
+                    )
+                    if (not was_infected) or (src_idx >= 0):
+                        events.append({
+                            "step": t + 1, "src_idx": src_idx, "dst_idx": i,
+                            "is_noise": is_noise, "is_reintro": was_infected,
+                        })
+                        intro = min(init_inf * S[i], S_next[i])
+                        S_next[i] -= intro
+                        I_next[i] += intro
 
                 if I_next[i] > 0.0:
                     beta_c = base_beta * vec_density * suitability[i]
@@ -265,4 +346,4 @@ def run_spatial_simulation(df, edges_df, params, seed_ids, mode="Two-Level (Clus
 
         S, I, R = S_next, I_next, R_next
 
-    return pd.DataFrame(history), pd.DataFrame(summary)
+    return pd.DataFrame(history), pd.DataFrame(summary), events
