@@ -1002,10 +1002,7 @@ with st.sidebar:
   with st.expander("Advanced parameters", expanded=False):
     st.caption("Model setup")
     n_steps = st.slider("Time steps", 10, 500, 250, 5)
-    model_mode = st.selectbox(
-      "Model mode",
-      ["Two-Level (Cluster SIR + Graph)", "Boolean Graph (Prof. Simplified)", "Well-Mixed Reference (T5)"],
-    )
+    model_mode = "Two-Level (Cluster SIR + Graph)"
     random_seed = st.number_input("Random seed", 0, 9999, 42, 1)
 
     st.divider()
