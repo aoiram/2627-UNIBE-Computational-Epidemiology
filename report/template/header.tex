@@ -1,3 +1,4 @@
+\hypersetup{pageanchor=false}
 % TITLE
 % +---------------------------------------------------------------+
 
@@ -27,12 +28,12 @@
     {\Large \docSubtitle}%not empty
 \end{center}
     
-\vspace{5cm}
+\vspace{3.5cm}
 
 \normalsize
 \begin{center}
     \begin{tabular}{r@{\hskip 13mm}l}
-        \textbf{Students} & \docAuthor \\[0.1cm]
+        \textbf{Students} & \begin{tabular}[t]{@{}l@{}}\docAuthor\end{tabular} \\[0.1cm]
         \textbf{Study programm} & \docOrient \\[0.1cm]
         \textbf{Academic year} & \docAcademicYears \\[0.1cm]
     \end{tabular}
@@ -45,36 +46,7 @@
     \docDate
 \end{flushright}
 
-\vspace{0cm}
-
-\cleardoublepage   
-
-\cleardoublepage
-
-% Abstract
-% +---------------------------------------------------------------+
-\thispagestyle{plain}
-\input{chapters/0_abstract}
-
-% Authentification
-% +---------------------------------------------------------------+
-
-% \chapter{Authentification}
-% \thispagestyle{plain}
-
-% The undersigned, \docAuthor, hereby attests to having carried out this work and to having used
-% no other source than those expressly mentioned.
-
-% \vspace{2cm}
-
-% \noindent \docDate
-
-% \vspace{3cm}
-
-% \begin{flushright}
-%     \begin{minipage}{7cm}
-%         {\docAuthor}
-%     \end{minipage}\hfill
-% \end{flushright}
-
-\cleardoublepage
+% the title page is neither numbered nor counted
+\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}

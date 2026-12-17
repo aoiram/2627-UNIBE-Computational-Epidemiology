@@ -1,4 +1,4 @@
-\documentclass[a4paper,11pt,twoside,openright]{book} % Type du document
+\documentclass[a4paper,11pt]{article} % Type du document
 
 % compile using : pdflatex, bibtex, pdflatex, pdflatex
 
@@ -34,7 +34,7 @@
 
 \newcommand{\docTitle}{Flavescence dorée in Swiss vineyards}
 \newcommand{\docSubtitle}{A two-level network model of regional spread risk}%laisser vide si pas de sous-titre
-\newcommand{\docAuthor}{Mario Amos, Andy Mucyo Nkunzimana}
+\newcommand{\docAuthor}{Mario Amos \\ Andy Mucyo Nkunzimana \\ Isaac Ambrogetti \\ Rohit Bharatia \\ Andri Widmer}
 
 \newcommand{\docAcademicYears}{2025-2026}
 
@@ -53,38 +53,23 @@
 \usepackage{template/macros}
 
 %\graphicspath{images/}
+\setlist{itemsep=2pt,topsep=2pt}
+% let large figures share a page with text or other floats
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
 \usepackage{hyperref}%Doit etre le dernier package
 
 \begin{document}
 
-    \frontmatter
-    \pagestyle{empty}
+    \Introfalse
+    \pagestyle{plain}
 
     \input{template/header}
 
-% TOC
-% +---------------------------------------------------------------+
-    \pagestyle{plain}
-    \hypersetup{
-        citecolor=blue,
-        linkcolor=black
-    }
-    \markboth{Table of contents}{}
-    \tableofcontents
-    \label{endoftoc}
-    \clearpage
-    \hypersetup{
-        citecolor=blue,
-        linkcolor=blue
-    }
-
-
 % Content
 % +---------------------------------------------------------------+
-
-    \mainmatter
-    \global\Introfalse
-    \pagestyle{plain}
 
     \input{chapters/1_introduction}
 
@@ -94,42 +79,10 @@
 
     \input{chapters/4_conclusion}
 
-% Supplentary materials
-
+% References
 % +---------------------------------------------------------------+
-    \cleardoublepage
-    \phantomsection
-    \addcontentsline{toc}{chapter}{Bibliography}
-    \markboth{Bibliography}{Bibliography}
+    \clearpage
     \bibliographystyle{IEEEtran}
     \bibliography{biblio}
-
-    \hypersetup{
-        citecolor=blue,
-        linkcolor=black
-    }
-    \phantomsection
-    \listoffigures
-    \addcontentsline{toc}{chapter}{Table of figures}
-    \markboth{Table of figures}{Table of figures}
-
-    \phantomsection
-    \listoftables
-    \addcontentsline{toc}{chapter}{List of tables}
-    \markboth{List of tables}{List of tables}
-    \hypersetup{
-        citecolor=blue,
-        linkcolor=blue
-    }
-
-    \phantomsection
-    \cleardoublepage
-    \appendix
-    \input{chapters/5_appendices}
-
-
-% Annexes
-% +---------------------------------------------------------------+
-    % \includepdf[pages=-, scale=1, angle=90,  offset=0 0]{HEIG-TB-CARAMLLM/doc_latex/tb-planification.pdf}
 
 \end{document}

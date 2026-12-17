@@ -190,12 +190,12 @@
 }
 
 \def\ps@plain{%
-  \renewcommand\@evenhead{\footnotesize \leftmark \hrulefill \ \docTitle}%
-  \renewcommand\@oddhead{\footnotesize \leftmark \hrulefill \ \docTitle}%
+  \renewcommand\@evenhead{\footnotesize \hrulefill \ \docTitle}%
+  \renewcommand\@oddhead{\footnotesize \hrulefill \ \docTitle}%
 
   \renewcommand\@evenfoot{%
     \footnotesize
-    \makebox[\footersidewidth][l]{\docAuthor \space \hrulefill}%
+    \makebox[\footersidewidth][l]{\hrulefill}%
     \makebox[\footercenterwidth][c]{\footercenter}%
     \makebox[\footersidewidth][r]{%
        \hrulefill \space \thepage \space / \ifIntro \pageref*{endoftoc}\else \pageref*{LastPage}\fi
@@ -204,7 +204,7 @@
 
   \renewcommand\@oddfoot{%
     \footnotesize
-    \makebox[\footersidewidth][l]{\docAuthor \space \hrulefill}%
+    \makebox[\footersidewidth][l]{\hrulefill}%
     \makebox[\footercenterwidth][c]{\footercenter}%
     \makebox[\footersidewidth][r]{%
        \hrulefill \space \thepage \space / \ifIntro \pageref*{endoftoc}\else \pageref*{LastPage}\fi

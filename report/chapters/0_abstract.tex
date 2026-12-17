@@ -1,28 +1,18 @@
 \chapter{Abstract}
 \label{ch:abstract}
 
-Flavescence dorée (FD) is a quarantine disease of grapevine caused by a phytoplasma and
-transmitted by the leafhopper \emph{Scaphoideus titanus}. In Switzerland it was first confirmed
-in southern Ticino in 2004 and has since been reported north of the Alps, in Vaud, Geneva and
-Valais. Because no curative field treatment exists, control relies on vector management,
-uprooting of infected plants and surveillance, so knowing \emph{where} the disease is likely to
-arrive next has direct practical value.
+Flavescence dorée (FD) is a quarantine disease of grapevine, caused by a phytoplasma and
+transmitted by the leafhopper \emph{Scaphoideus titanus}. In Switzerland it was first confirmed in
+southern Ticino in 2004 and has since been reported in Vaud, Geneva and Valais. There is no
+curative field treatment, so it is useful to know \emph{where} the disease is likely to arrive next.
 
-We built a two-level stochastic model of the 19 Swiss wine regions. Each region is a cluster with
-its own deterministic SIR dynamics, and the regions are connected by a distance-weighted graph
-with an explicit penalty for edges that cross the Alpine divide. All parameters are derived from
-the regional table itself rather than fitted by hand. The model is distributed as an interactive
-Streamlit application, and a Monte Carlo study of 500 paired runs per start location
-(4 start locations $\times$ 19 regions $\times$ 500 runs $=$ 38\,000 region-level observations)
-quantifies regional risk.
+We built a two-level stochastic model of the 19 Swiss wine regions. Each region has its own SIR
+dynamics, and the regions are connected by a distance-weighted graph with a penalty for crossing
+the Alps. We then ran 500 simulations for each of four start locations near the border.
 
-Across all four border start locations the same four regions rank highest: Côtes de l'Orbe \&
-Bonvillars, La Côte, Lavaux and Chablais Vaudois, with infection probabilities between 0.73 and
-0.99 within 40 steps. Regional risk correlates strongly with network position
-(Spearman $\rho = 0.95$ for closeness, $0.92$ for degree, $0.86$ for betweenness) and not with
-vineyard area ($\rho = 0.21$, $p = 0.38$). The ranking is nearly identical for the three start
-locations north of the Alps ($\rho \ge 0.95$) and clearly different for a start in Ticino
-($\rho \approx 0.5$), which reproduces the observed Alpine separation of the epidemic. A
-sensitivity run without long-distance jumps shows that the Lake Geneva basin is reached by
-local spread alone, whereas eastern and northern Switzerland are reached only through rare
-long-range introductions.
+The same four regions rank highest for every start location: Côtes de l'Orbe \& Bonvillars, La Côte,
+Lavaux and Chablais Vaudois, with infection probabilities between 0.73 and 0.99 within 40 steps.
+Risk correlates strongly with network position (Spearman $\rho = 0.95$ for closeness) and not
+significantly with vineyard area ($\rho = 0.21$, $p = 0.38$). Without long-distance jumps, an
+outbreak in Geneva still spreads through the Lake Geneva basin, whereas eastern and northern
+Switzerland are reached only through rare long-range introductions.

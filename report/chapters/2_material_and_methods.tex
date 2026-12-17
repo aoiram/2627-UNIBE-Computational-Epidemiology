@@ -1,292 +1,101 @@
-\chapter{Material and methods}
+\section{Material and methods}
 \label{ch:materialAndMethods}
 
-\section{Data}
-\label{sec:data}
+\textbf{Data.} We grouped the Swiss vineyards into 19 regions (Figure~\ref{fig:networkMap}). Each has a
+centroid, a vineyard area \cite{blw_weinjahr}, an FD status from surveillance reports
+\cite{blw_flavescence, zaugg_flavescence_2026} and a vector suitability score in $[0,1]$, a qualitative
+index based on climate and the documented presence of \emph{S. titanus}
+\cite{chuche_biology_2014, oggier_gone-wild_2024}.
 
-The study area is described by a table of the 19 Swiss wine regions
-(Table~\ref{table:regions}). Regions were defined by aggregating the cantonal winegrowing areas
-into units that are spatially coherent, and each one is given:
-
-\begin{itemize}
-    \item a representative centroid (latitude, longitude) of its winegrowing area;
-    \item its planted area in hectares, from the federal wine statistics \cite{blw_weinjahr};
-    \item a topographic zone (\texttt{South\_Alps}, \texttt{Valais\_Alps}, \texttt{North\_Alps});
-    \item its FD status (confirmed with year, vector present or detected, surveillance only), from
-          the federal and Agroscope surveillance reports
-          \cite{blw_flavescence, zaugg_flavescence_2026, cadena_i_canals_high-resolution_2026};
-    \item a vector suitability score in $[0,1]$, a qualitative index combining climate and the
-          documented presence and abundance of \emph{S. titanus}
-          \cite{chuche_biology_2014, oggier_gone-wild_2024}.
-\end{itemize}
-
-The 19 regions total 14\,335~ha, close to the 14\,432~ha of the national statistics
-\cite{blw_weinjahr}; the difference comes from small scattered vineyards that are not assigned to
-any of the 19 units. The table is the only input of the model: the application can also load a
-user-supplied CSV with the same columns, so the model is not tied to Switzerland.
-
-{\small
-\begin{longtable}[c]{|r|l|l|r|l|r|}
-    \hline
-    ID & Region & Canton & Area (ha) & FD status & Suit. \\
-    \hline
-    \endfirsthead
-    \hline
-    ID & Region & Canton & Area (ha) & FD status & Suit. \\
-    \hline
-    \endhead
-    \multicolumn{6}{r}{\small \it The table continues on the next page} \\
-    \normalsize
-    \endfoot
-    \hline
-    \caption{The 19 Swiss wine regions used as clusters. ``Suit.'' is the vector suitability score.}
-    \label{table:regions}
-    \endlastfoot
-
-    0  & Sottoceneri (Lugano/Mendrisio)   & TI    & 650  & FD confirmed (2004)   & 1.00 \\
-    1  & Sopraceneri (Bellinzona/Locarno) & TI    & 450  & FD confirmed (2004)   & 0.95 \\
-    2  & Misox (Mesolcina)                & GR    & 35   & Vector present        & 0.85 \\
-    3  & Lower Valais (Martigny/Fully)    & VS    & 1350 & FD confirmed (2020)   & 0.90 \\
-    4  & Central Valais (Sion/Sierre)     & VS    & 2350 & FD confirmed (2020)   & 0.90 \\
-    5  & Upper Valais (Salgesch/Visp)     & VS    & 880  & Vector present        & 0.75 \\
-    6  & Chablais Vaudois (Aigle/Yvorne)  & VD    & 600  & FD confirmed (2015)   & 0.85 \\
-    7  & Lavaux                           & VD    & 830  & FD confirmed (2015)   & 0.85 \\
-    8  & La Côte                          & VD    & 1980 & FD confirmed (2015)   & 0.85 \\
-    9  & Genève (Mandement/Arve-Lac)      & GE    & 1375 & FD confirmed (2021)   & 0.90 \\
-    10 & Côtes de l'Orbe \& Bonvillars    & VD    & 380  & Vector present        & 0.70 \\
-    11 & Neuchâtel                        & NE    & 600  & Vector detected (2025)& 0.65 \\
-    12 & Vully (Lac de Morat)             & FR    & 150  & Surveillance          & 0.60 \\
-    13 & Bielersee (Twann/Ligerz)         & BE    & 250  & Surveillance          & 0.55 \\
-    14 & Basel-Landschaft \& Fricktal     & BL/AG & 505  & Vector detected (2025)& 0.60 \\
-    15 & Zürich (Weinland \& Zürichsee)   & ZH    & 600  & Surveillance          & 0.50 \\
-    16 & Schaffhausen (Klettgau/Hallau)   & SH    & 460  & Surveillance          & 0.50 \\
-    17 & Thurgau \& St. Gallen            & TG/SG & 465  & Surveillance          & 0.45 \\
-    18 & Bündner Herrschaft (Maienfeld)   & GR    & 425  & Surveillance          & 0.55 \\
-\end{longtable}
-}
-
-\section{Model}
-
-The model has two levels, as sketched in Figure~\ref{fig:networkMap}: a within-region epidemic
-(cluster level) and a between-region transmission network (graph level). This separation mirrors
-the biology described in Chapter~\ref{ch:intro}: within a region, the vector moves freely and the
-epidemic behaves like a well-mixed outbreak; between regions, transmission is rare and mediated by
-distance and by human transport \cite{danon_networks_2011, gilligan_epidemiological_2008}.
-
-\begin{figure}[h]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\linewidth]{figures/network_map.png}
-    \caption{The 19 Swiss wine regions and the transmission graph obtained with the calibrated
-    threshold $d_{\max} = 50$ km. Circle area is proportional to vineyard area, colour gives the
-    FD status, numbers are the region IDs of Table~\ref{table:regions}. Dashed orange edges cross
-    the Alpine divide and carry the barrier penalty. Basel-Landschaft \& Fricktal (14) and Bündner
-    Herrschaft (18) are isolated at this threshold.}
+    \begin{minipage}[c]{0.60\linewidth}
+        \includegraphics[width=\linewidth]{figures/network_map.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.38\linewidth}
+        \scriptsize
+        \begin{tabular}{@{}r@{\hskip 2mm}l@{\hskip 2mm}r@{}}
+            \hline
+            ID & Region & Area (ha) \\
+            \hline
+            0  & Sottoceneri                  & 650 \\
+            1  & Sopraceneri                  & 450 \\
+            2  & Misox                        & 35 \\
+            3  & Lower Valais                 & 1350 \\
+            4  & Central Valais               & 2350 \\
+            5  & Upper Valais                 & 880 \\
+            6  & Chablais Vaudois             & 600 \\
+            7  & Lavaux                       & 830 \\
+            8  & La Côte                      & 1980 \\
+            9  & Genève                       & 1375 \\
+            10 & Côtes de l'Orbe \& Bonvillars & 380 \\
+            11 & Neuchâtel                    & 600 \\
+            12 & Vully                        & 150 \\
+            13 & Bielersee                    & 250 \\
+            14 & Basel-Landschaft \& Fricktal & 505 \\
+            15 & Zürich                       & 600 \\
+            16 & Schaffhausen                 & 460 \\
+            17 & Thurgau \& St. Gallen        & 465 \\
+            18 & Bündner Herrschaft           & 425 \\
+            \hline
+        \end{tabular}
+    \end{minipage}
+    \caption{The 19 wine regions and the transmission graph. Circle area is proportional to vineyard
+    area.}
     \label{fig:networkMap}
 \end{figure}
 
-One time step corresponds to one vector generation, i.e. roughly one season; a horizon of
-$n_{\text{steps}} = 40$ therefore covers a few decades, comparable to the 2004--2026 history of
-the Swiss epidemic.
-
-\subsection{Cluster level: within-region SIR}
-
-Each region $i$ holds the fractions $S_i$, $I_i$, $R_i$ of its vineyard area that are healthy,
-infected and removed (uprooted). They are updated with an explicit Euler step of the classical SIR
-equations \cite{kermack_contribution_1927, keeling_modeling_2008}:
-
-\begin{align}
-    \frac{dS_i}{dt} &= -\beta_i S_i I_i \\
-    \frac{dI_i}{dt} &= \beta_i S_i I_i - \gamma_i I_i \\
-    \frac{dR_i}{dt} &= \gamma_i I_i
-\end{align}
-
-with $dt = 0.5$ and renormalisation to $S+I+R = 1$ after each step. The $R$ compartment is not
-``recovery'': an FD-infected vine does not recover, so $R$ represents vines that have been uprooted
-and are no longer part of the susceptible population.
-
-The two rates are region-specific:
-
+\textbf{Within a region}, the fractions of healthy ($S_i$), infected ($I_i$) and uprooted ($R_i$)
+vineyard follow an SIR model \cite{kermack_contribution_1927, keeling_modeling_2008}:
 \begin{equation}
-    \beta_i = \beta_0 \cdot d_{\text{vec}} \cdot \text{suit}_i
+    \frac{dS_i}{dt} = -\beta_i S_i I_i, \qquad
+    \frac{dI_i}{dt} = \beta_i S_i I_i - \gamma_i I_i, \qquad
+    \frac{dR_i}{dt} = \gamma_i I_i .
 \end{equation}
+The transmission rate $\beta_i = \beta_0 \, d_{\text{vec}} \, \text{suit}_i$ depends on vector density
+and regional suitability. The removal rate is $\gamma_i = \gamma_0 (A_{\text{med}}/A_i)^{0.35}$, where
+$A_i$ is the area of the region and $A_{\text{med}}$ the median area, so small regions are cleaned up
+faster. It is reduced to 15\% of this value while $I_i < \theta$, because the infection is not yet
+visible.
 
-where $\beta_0$ is a base transmission rate, $d_{\text{vec}}$ a global vector density and
-$\text{suit}_i$ the regional vector suitability, which is how vector ecology enters the model
-\cite{chuche_biology_2014}.
-
-The removal rate encodes the control policy, which is the dominant feature of a quarantine disease
-\cite{eu_2019_2072, efsa_risk_2016}:
-
+\textbf{Between regions}, transmission follows a graph \cite{danon_networks_2011} connecting centroids
+less than $d_{\max}$ apart. At each step, a clean region $i$ becomes infected with probability
 \begin{equation}
-    \gamma_i = \gamma_0 \cdot \left(\frac{A_{\text{med}}}{A_i}\right)^{0.35} \cdot
-    \begin{cases}
-        1    & \text{if } I_i \ge \theta \\
-        0.15 & \text{otherwise}
-    \end{cases}
+    p_i = 1 - (1-p)^{k_i}(1-\epsilon), \qquad
+    k_i = \sum_{j \in \mathcal{N}(i)} e^{-\delta d_{ij}} \, b_{ij} \, \sigma_j ,
 \end{equation}
+where $\sigma_j = 2.5 \, I_j \min(1, I_j/\theta)$ is the severity in neighbour $j$, and
+$b_{ij} = 1-\pi$ if the edge crosses the Alpine barrier and 1 otherwise. The constant $\epsilon$ is the
+probability of a long-range jump, i.e. a human introduction. A newly infected region starts with an
+infected fraction $I_0$. One step is one vector generation, roughly one season.
 
-Two effects are combined here. First, uprooting only becomes intensive once the infection is
-visible, i.e. above a breakthrough threshold $\theta$; below it, surveillance removes only a small
-fraction. Second, the size scaling $(A_{\text{med}}/A_i)^{0.35}$ makes small regions easier to
-sanitise than large ones, since a fixed inspection effort covers a larger share of their area.
+\textbf{Parameters} (Table~\ref{table:params}) could not be fitted, because no time series of regional
+FD prevalence exists. The first four are computed from the regional data, the others are set from the
+literature and the history of the epidemic.
 
-\subsection{Graph level: between-region transmission}
-
-Two regions are connected if their centroids are within $d_{\max}$ kilometres of each other
-(great-circle distance, haversine formula). The resulting network is shown in
-Figure~\ref{fig:networkMap}.
-
-For a susceptible region $i$, the infectious pressure received from its neighbours is
-
-\begin{equation}
-    k_i = \sum_{j \in \mathcal{N}(i)} e^{-\delta d_{ij}} \cdot b_{ij} \cdot \sigma_j ,
-    \qquad
-    b_{ij} =
-    \begin{cases}
-        1 - \pi & \text{if edge } (i,j) \text{ crosses the Alpine divide} \\
-        1       & \text{otherwise}
-    \end{cases}
-\end{equation}
-
-where $\delta$ is the distance decay, $\pi$ the Alpine barrier penalty, and
-$\sigma_j = \min(1, I_j/\theta) \cdot I_j \cdot 2.5$ a severity term so that a region that is
-barely infected exports much less than a region in full epidemic.
-
-The pressure is converted into a probability with the standard cellular-automaton form
-
-\begin{equation}
-    p_i^{\text{nbr}} = 1 - (1-p)^{k_i},
-\end{equation}
-
-and combined with a constant long-range jump probability $\epsilon$ that represents human-mediated
-introduction --- infected planting material or an insect carried in a vehicle --- which the genetic
-evidence identifies as a main driver north of the Alps
-\cite{cadena_i_canals_high-resolution_2026, efsa_risk_2016}:
-
-\begin{equation}
-    p_i = 1 - (1 - p_i^{\text{nbr}})(1 - \epsilon).
-\end{equation}
-
-At each step, a clean region ($I_i < 0.001$, $S_i > 0.05$) becomes infected with probability $p_i$,
-in which case a fraction $I_0$ of its area is moved from $S$ to $I$ and the cluster-level SIR
-dynamics take over.
-
-\subsection{The Alpine barrier}
-
-Two regions in different topographic zones are separated by a barrier, with one exception: the
-Saint-Maurice corridor along the Rhône valley connects Lower Valais and Chablais Vaudois without
-crossing high Alpine terrain, so that pair is treated as unobstructed. Any edge involving
-\texttt{South\_Alps} is always a barrier edge. This is the structural feature that reproduces the
-11-year gap between the 2004 detection in Ticino and the 2015 detection north of the Alps.
-
-\subsection{Reference and simplified modes}
-
-Two further modes are implemented for comparison:
-
-\begin{itemize}
-    \item \textbf{Well-mixed reference}: the graph is discarded and every region receives the same
-          global pressure $4\bar{I}$. This is the non-spatial null model;
-    \item \textbf{Boolean graph}: regions are binary (healthy / infected / removed) with no internal
-          SIR dynamics, i.e. the simplified formulation seen in the course.
-\end{itemize}
-
-\section{Calibration}
-\label{sec:calibration}
-
-No parameter was fitted to an observed epidemic curve: there is no time series of regional FD
-prevalence in Switzerland that would support such a fit. Instead, the parameters that govern the
-\emph{spatial structure} are derived from the region table, and the remaining ones are set from
-the literature and from the known history of the epidemic. Table~\ref{table:params} lists them.
-
-\begin{table}[h]
+\begin{table}[htbp]
     \centering
-    \small
-\begin{tabular}{|l|l|r|l|}
+    \footnotesize
+    \begin{tabular}{llr@{\hskip 10mm}llr}
         \hline
-        Symbol & Parameter & Value & Origin \\
+        Symbol & Parameter & Value & Symbol & Parameter & Value \\
         \hline
-        $d_{\max}$ & Max edge distance & 50 km & 80th pct.\ of 2nd-nearest-neighbour distances \\
-        $\delta$ & Distance decay & 0.028 /km & half transmission at $d_{\max}/2 = 25$ km \\
-        $d_{\text{vec}}$ & Vector density & 1.10 & $1.5 \times$ mean suitability (0.73) \\
-        $p$ & Edge transmission & 0.30 & $0.15 + 0.35 f$, $f = 42\%$ confirmed regions \\
-        $\pi$ & Alpine barrier penalty & 0.85 & TI 2004 $\rightarrow$ VD 2015 delay \\
-        $\beta_0$ & Base transmission & 0.45 & literature, vector-borne phytoplasma \\
-        $\gamma_0$ & Base removal rate & 0.18 & mandatory uprooting policy \\
-        $\theta$ & Breakthrough threshold & 0.10 & visible-symptom detection level \\
-        $I_0$ & Initial infected fraction & 0.05 & single introduction focus \\
-        $\epsilon$ & Long-range jump & 0.008 & human-mediated introduction rate \\
+        $d_{\max}$       & Max edge distance & 50 km     & $\beta_0$  & Base transmission         & 0.45 \\
+        $\delta$         & Distance decay    & 0.028 /km & $\gamma_0$ & Base removal rate         & 0.18 \\
+        $d_{\text{vec}}$ & Vector density    & 1.10      & $\theta$   & Visibility threshold      & 0.10 \\
+        $p$              & Edge transmission & 0.30      & $I_0$      & Initial infected fraction & 0.05 \\
+        $\pi$            & Alpine penalty    & 0.85      & $\epsilon$ & Long-range jump           & 0.008 \\
         \hline
     \end{tabular}
-    \caption{Model parameters. The first four are computed from the region table at run time.}
+    \caption{Model parameters.}
     \label{table:params}
 \end{table}
 
-The data-driven part works as follows. The maximum edge distance is the 80th percentile of the
-second-nearest-neighbour distance over all regions, clipped to $[30, 140]$ km and rounded to 5 km,
-which yields 50 km for the Swiss table; this guarantees that most regions have a neighbour without
-making the graph complete. The decay $\delta = \ln 2 / (d_{\max}/2)$ halves transmission at half the
-maximum distance. Vector density scales with the mean regional suitability, and the edge
-transmission probability scales with the fraction of regions where FD is already confirmed. Pressing
-``Adapt parameters to data'' in the application recomputes all four for whatever table is loaded.
-
-\section{Monte Carlo risk study}
-\label{sec:montecarlo}
-
-The simulation is stochastic, so a single run says little. To rank regional risk we ran a factorial
-Monte Carlo experiment.
-
-\textbf{Start locations.} Four regions were used as the single first outbreak, chosen for their
-proximity to a border with an FD-affected country: Genève (id 9, France), Bündner Herrschaft
-(18, Austria/Liechtenstein/Italy), Basel-Landschaft \& Fricktal (14, France/Germany) and
-Sottoceneri (0, Italy).
-
-\textbf{Runs.} 500 runs per start location, $n_{\text{steps}} = 40$. Run $r$ uses
-$\text{seed} = 10000 + r$ for \emph{every} start location (common random numbers), so the four
-scenarios are paired and the comparison between them is not contaminated by sampling noise. This
-gives $4 \times 500 \times 19 = 38\,000$ region-level observations.
-
-\textbf{Outcomes per run and region.} Whether the region was ever infected ($I \ge 0.01$ at any
-step), the first step at which this happened (arrival time), the maximum $I$, and the final $I$,
-$R$ and $I+R$ (affected share).
-
-\textbf{Statistics.} The start region itself is excluded from every test, since it is infected by
-construction.
-
-\begin{itemize}
-    \item Infection probability per region $\times$ start, with a Wilson 95\% confidence interval
-          \cite{wilson_probable_1927}, which is appropriate here because several probabilities lie
-          close to 0 or 1;
-    \item Arrival time as median and IQR of the infected runs, plus a Kaplan--Meier estimate that
-          treats runs where the region was never infected as censored at step 40
-          \cite{kaplan_nonparametric_1958}. The naive median over infected runs only is biased
-          downwards, so both are reported;
-    \item Spearman rank correlation between the regional risk profiles of the four start locations,
-          to test whether the ranking depends on where the epidemic begins;
-    \item Logistic regression \texttt{infected $\sim$ region + start}, with a likelihood-ratio test
-          against the model including the region $\times$ start interaction
-          \cite{seabold_statsmodels_2010};
-    \item Spearman correlation between mean regional risk and network measures --- degree, weighted
-          degree, betweenness \cite{freeman_set_1977}, closeness, component size --- and region
-          attributes (suitability, area), computed with NetworkX \cite{hagberg_exploring_2008}.
-\end{itemize}
-
-\textbf{Sensitivity analysis.} The whole experiment was repeated with $\epsilon = 0$, i.e. with
-long-range jumps switched off, to separate spread through the vineyard network from spread through
-human-mediated introduction.
-
-\section{Implementation}
-
-The model and the interactive application are written in Python; the computational core uses NumPy
-and pandas \cite{harris_array_2020}, the network analysis NetworkX \cite{hagberg_exploring_2008} and
-the regression statsmodels \cite{seabold_statsmodels_2010}. A Gillespie implementation of the
-stochastic SIR process \cite{gillespie_exact_1977} is included in the application to illustrate
-within-cluster take-off probability, but the batch study uses the deterministic cluster update
-described above.
-
-For the Monte Carlo study the simulation loop was duplicated in \texttt{fast\_model.py}, which skips
-the construction of the per-step history table needed by the user interface. Random draws and
-floating-point operations occur in the same order as in the original implementation, so results are
-bit-identical; \texttt{verify.py} checks this for 4 start locations $\times$ 5 seeds, comparing every
-step and every $S$, $I$, $R$ value. The complete source code, including the commands that reproduce
-every figure and table in Chapter~\ref{ch:results}, is available in the repository
-\cite{GitHub} and summarised in Appendix~\ref{ch:sourceCode}.
+\textbf{Simulations.} We started the epidemic in four regions close to a border: Genève, Bündner
+Herrschaft, Basel-Landschaft \& Fricktal and Sottoceneri. For each we ran 500 simulations of 40 steps,
+using the same random seeds. A region counts as infected once $I \ge 0.01$. We computed infection
+probabilities, arrival times, Spearman correlations between risk and network measures
+\cite{hagberg_exploring_2008}, and a logistic regression of infection on region and start location
+\cite{seabold_statsmodels_2010}. The start region is always excluded. We then repeated everything with
+$\epsilon = 0$ to separate local spread from human introduction. The code is available online
+\cite{GitHub}.
