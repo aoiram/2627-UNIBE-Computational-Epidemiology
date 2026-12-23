@@ -31,29 +31,29 @@
 \let\com\texttt
 %\newcommand{\shellcmd}[1]{\texttt{#1}}
 
-\usepackage[most]{tcolorbox}
-\newtcolorbox{shellbox}{%
-  %title={Listing \thetcbcounter: #2},
-  %list entry={\numberline{\thetcbcounter}#2},
-  colframe=white!90!black,
-  colback=white!90!black,
-  %boxrule=0mm,
-  %enhanced,
-  %drop fuzzy shadow
-  %breakable
-  %#1
-  }
-  
-\newenvironment{shellcmd}
-{%
- \VerbatimEnvironment%
- \begin{shellbox}%
- \begin{minted}[autogobble, breaklines=true]{console}% 
-}%
-{%
- \end{minted}%
- \end{shellbox}%
-}
+%\usepackage[most]{tcolorbox} % unused
+% \newtcolorbox{shellbox}{%
+%   %title={Listing \thetcbcounter: #2},
+%   %list entry={\numberline{\thetcbcounter}#2},
+%   colframe=white!90!black,
+%   colback=white!90!black,
+%   %boxrule=0mm,
+%   %enhanced,
+%   %drop fuzzy shadow
+%   %breakable
+%   %#1
+%   }
+%   
+% \newenvironment{shellcmd}
+% {%
+%  \VerbatimEnvironment%
+%  \begin{shellbox}%
+%  \begin{minted}[autogobble, breaklines=true]{console}% 
+% }%
+% {%
+%  \end{minted}%
+%  \end{shellbox}%
+% }
 
 % Command in a box
 \newcommand{\boxcom}[1]{%
@@ -160,73 +160,73 @@
 % +---------------------------------------------------------------+
 
 
-\usepackage[most]{tcolorbox}
-\usepackage[cache=false]{minted}
+%\usepackage[most]{tcolorbox} % unused
+%\usepackage[cache=false]{minted} % unused
 
 \makeatletter
-\renewcommand*\l@tcolorbox{\@dottedtocline{1}{1.5em}{3em}}
+%\renewcommand*\l@tcolorbox{\@dottedtocline{1}{1.5em}{3em}}
 \makeatother
 
-\usepackage{wrapfig}
+%\usepackage{wrapfig} % unused
 
 
 % Listing
 % -----------
-\newtcolorbox[auto counter,number within=section, list inside=mypyg]{mintedbox}[2][]{%
-  title={Listing \thetcbcounter: #2},
-  list entry={\numberline{\thetcbcounter}#2},
-  colframe=white!50!black,
-  boxrule=0.4mm,
-  %enhanced,
-  %drop fuzzy shadow,
-  breakable,
-  #1}
+%\newtcolorbox[auto counter,number within=section, list inside=mypyg]{mintedbox}[2][]{%
+%  title={Listing \thetcbcounter: #2},
+%  list entry={\numberline{\thetcbcounter}#2},
+%  colframe=white!50!black,
+%  boxrule=0.4mm,
+%  %enhanced,
+%  %drop fuzzy shadow,
+%  breakable,
+%  #1}
   
   
 %% Mise en forme de commande SHELL
 %% 1er paramètre: le ype de shell, ici "console"
 %% 2ème paramètre: le nom donnée à la box
-\newenvironment{listingsbox}[3][]
- {%
-   \VerbatimEnvironment%
-   \begin{mintedbox}[#1]{#3}%
-   \begin{minted}{#2}%
-}%
- {%
- \end{minted}%
-  \end{mintedbox}%
-}
+%\newenvironment{listingsbox}[3][]
+% {%
+%   \VerbatimEnvironment%
+%   \begin{mintedbox}[#1]{#3}%
+%   \begin{minted}{#2}%
+% }%
+% {%
+% \end{minted}%
+%  \end{mintedbox}%
+% }
 
 
 % Code source
 % -----------
-\newtcolorbox[auto counter,number within=section]{sourcecolorbox}[2][]{%
-  title={Code Source : #2},
-  colframe=white!50!black,
-  boxrule=0.4mm,
-  breakable,
-    %enhanced,
-  %drop fuzzy shadow,
-  #1}
+%\newtcolorbox[auto counter,number within=section]{sourcecolorbox}[2][]{%
+%  title={Code Source : #2},
+%  colframe=white!50!black,
+%  boxrule=0.4mm,
+%  breakable,
+%    %enhanced,
+%  %drop fuzzy shadow,
+%  #1}
 
-\newenvironment{sourcebox}[3][]
- {%
-   \VerbatimEnvironment%   
-   \begin{sourcecolorbox}[#1]{#3}%
-   \begin{minted}[linenos, numbersep=4pt,tabsize=4,fontsize=\footnotesize, breaklines=true]{#2}%
-}%
- {%
- \end{minted}%
-  \end{sourcecolorbox}%
-}
+% \newenvironment{sourcebox}[3][]
+%  {%
+%    \VerbatimEnvironment%   
+%    \begin{sourcecolorbox}[#1]{#3}%
+%    \begin{minted}[linenos, numbersep=4pt,tabsize=4,fontsize=\footnotesize, breaklines=true]{#2}%
+% }%
+%  {%
+%  \end{minted}%
+%   \end{sourcecolorbox}%
+% }
 
-\newcommand{\inputsourcecode}[4][]
-% optional : [firstline=3,lastline=5]
- {%
-   \begin{sourcecolorbox}{#4}%
-   \inputminted[linenos, numbersep=4pt,fontsize=\footnotesize, breaklines=true,#1]{#2}{#3}%
-   \end{sourcecolorbox}%
-}
+% \newcommand{\inputsourcecode}[4][]
+% % optional : [firstline=3,lastline=5]
+%  {%
+%    \begin{sourcecolorbox}{#4}%
+%    \inputminted[linenos, numbersep=4pt,fontsize=\footnotesize, breaklines=true,#1]{#2}{#3}%
+%    \end{sourcecolorbox}%
+% }
 
 
 

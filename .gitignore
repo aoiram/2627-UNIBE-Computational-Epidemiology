@@ -17,3 +17,4 @@ report/*.lof
 report/*.lot
 report/_minted*
 report/report.pdf
+report/*.gz
